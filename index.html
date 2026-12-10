@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doodle Pass</title>
+<meta name="description" content="Doodle Pass — un petit dessin, zéro arnaque à la livraison. Application de cybersécurité pour le e-commerce, avec agents IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, net, rassurant — un carnet de croquis qui protège ton argent
+   IDEA: la page se comporte comme un carnet de dessin + un colis : on dessine, on vérifie
+   PICTURE: démo vivante en 3 panneaux — dessiner, carte du livreur, à la porte
+   COLOUR/TYPE: jaune marqueur dominant, encre indigo, rose et vert pour vrai/faux · Sora + Caveat manuscrit + DM Sans
+   LAYOUT: bandeau jaune plein écran avec la démo, puis sections sur papier quadrillé */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#13121b);--paper:light-dark(#ffffff,#1b1a26);--ink:light-dark(#17161f,#f1f0f7);
+  --mute:light-dark(#575566,#aeacbf);--line:light-dark(#e4e2ee,#2e2c3e);--grid:light-dark(#eef0f8,#1c1b28);
+  --yellow:#ffd23f;--yinkt:#17161f;--pink:#ff4f87;--teal:light-dark(#0f9e76,#2fd3a3);--red:light-dark(#d93a40,#ff6b70);
+  --indigo:light-dark(#3b2fd1,#9b90ff);--soft:light-dark(#f5f4fb,#211f2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.02em}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 10px}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(48px,7vw,96px) 0}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid var(--yinkt);font:700 15px Sora,sans-serif;cursor:pointer;background:#fff;color:var(--yinkt);box-shadow:3px 3px 0 var(--yinkt);transition:transform .15s,box-shadow .15s;text-decoration:none}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--yinkt)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--yinkt)}
+.btn.dark{background:var(--yinkt);color:#fff}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.teal{background:#14b88a;color:#fff}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--indigo);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--yellow);color:var(--yinkt);border-bottom:2px solid var(--yinkt)}
+.nav .wrap{display:flex;align-items:center;gap:18px;min-height:60px}
+.logo{font:800 20px Sora,sans-serif;text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px;flex:none}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;padding:8px 11px;border-radius:9px;color:inherit;text-decoration:none;font-weight:700;font-size:14px}
+.links a:hover{background:rgba(0,0,0,.08)}
+@media(max-width:900px){.nav{position:static}.nav .wrap{flex-wrap:wrap;gap:4px;padding-block:8px}.links{margin-left:0;width:100%}}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="27" rx="5" fill="#fff" stroke="#17161f" stroke-width="3"/><path d="M11 25c3-8 6-11 9-7s5 2 8-5" fill="none" stroke="#ff4f87" stroke-width="3.2" stroke-linecap="round"/></svg>Doodle Pass</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#probleme">Problème</a><a href="#fonctionnement">Fonctionnement</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#ia">Approche IA</a><a href="#donnees">Données</a><a href="#schema">Schéma</a><a href="#scenario">Scénario</a><a href="#ethique">Éthique</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO + DEMO ============ -->
+<style>
+.hero{background:var(--yellow);color:var(--yinkt);border-bottom:2px solid var(--yinkt);padding:clamp(36px,6vw,72px) 0 clamp(40px,6vw,80px);position:relative;overflow:hidden}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:end;margin-bottom:34px}
+.hero h1{font-size:clamp(52px,9vw,108px);font-weight:800;letter-spacing:-.04em;line-height:.92}
+.hero h1 .hand{display:block;font-size:.42em;letter-spacing:0;color:var(--pink);transform:rotate(-2deg);margin:.15em 0 0 .1em}
+.u{position:relative;white-space:nowrap}
+.u svg{position:absolute;left:-2%;bottom:-10px;width:104%;height:14px}
+.hero p.pitch{font-size:18.5px;margin:0 0 18px;max-width:46ch}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.tagline{font:700 17px Sora,sans-serif;margin-bottom:10px}
+.demo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.panel{background:#fff;color:var(--yinkt);border:2px solid var(--yinkt);border-radius:20px;box-shadow:6px 6px 0 var(--yinkt);padding:16px;display:flex;flex-direction:column;gap:10px}
+.panel h3{font-size:17px;display:flex;align-items:center;gap:10px}
+.step{flex:none;width:30px;height:30px;border-radius:50%;background:var(--yinkt);color:var(--yellow);display:grid;place-items:center;font:800 14px Sora,sans-serif}
+.hint{font-size:14px;color:#57556a;margin:0}
+.pad{position:relative;aspect-ratio:1/1;border:2px dashed #b9b6cc;border-radius:14px;background:#fff;background-image:radial-gradient(#dcdae8 1px,transparent 1px);background-size:18px 18px;touch-action:none;cursor:crosshair}
+.pad canvas,.mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.pad .ghost{position:absolute;left:12px;bottom:8px;font-size:22px;color:#9a97b0;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1 1 auto;min-height:42px;font-size:14px;padding:8px 12px}
+.card{border:2px solid var(--yinkt);border-radius:14px;padding:12px;background:#f7f6fd;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.mini{position:relative;aspect-ratio:1/1;border-radius:10px;background:#fff;border:1.5px solid #d8d5e6}
+.price{font:800 30px Sora,sans-serif;white-space:nowrap;line-height:1}
+.agent{display:flex;gap:10px;align-items:flex-start;font-size:14px;background:#f3f1ff;border-radius:12px;padding:10px 12px}
+.agent b{display:block;font:700 13px Sora,sans-serif}
+.dot{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:800 13px Sora,sans-serif}
+.status{font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px}
+.ok{background:#dff7ee;color:#0b6e51}.ko{background:#ffe3e6;color:#a8222b}.wait{background:#efeefa;color:#4b4866}
+.verdict{border-radius:14px;padding:14px;border:2px solid var(--yinkt);text-align:center}
+.verdict .big{font:800 22px Sora,sans-serif;line-height:1.15;margin-bottom:4px}
+.verdict.good{background:#dff7ee}.verdict.bad{background:#ffe3e6}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button[aria-pressed=true]{background:var(--yinkt);color:#fff}
+.fade{transition:opacity 1.2s}.gone{opacity:.08}
+.note{font-size:13px;color:#57556a;margin-top:12px}
+@media(max-width:980px){.demo{grid-template-columns:1fr 1fr}.demo .panel:last-child{grid-column:span 2}}
+@media(max-width:640px){.hero-top{grid-template-columns:1fr}.demo{grid-template-columns:1fr}.demo .panel:last-child{grid-column:auto}}
+</style>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <h1>Doodle Pass<span class="hand">un petit dessin, zéro arnaque.</span></h1>
+      </div>
+      <div>
+        <p class="tagline">Cybersécurité × E-commerce × IA</p>
+        <p class="pitch">Quand tu paies à la livraison, <span class="u">c'est le livreur qui doit prouver<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9c40-6 80-7 120-3s55 2 76-2" fill="none" stroke="#ff4f87" stroke-width="4" stroke-linecap="round"/></svg></span> qui il est&nbsp;: il montre <strong>ton dessin secret</strong> et le <strong>vrai prix</strong>. Sinon, tu ne paies pas.</p>
+        <div class="ctas"><a class="btn dark" href="#pad">Essayer la démo ↓</a><a class="btn" href="#probleme">Découvrir l'idée</a></div>
+      </div>
+    </div>
+
+    <div class="demo" aria-label="Démonstration interactive de Doodle Pass">
+      <!-- Panel 1 -->
+      <div class="panel">
+        <h3><span class="step">1</span>Le client dessine son secret</h3>
+        <p class="hint">Dessine avec ton doigt ou ta souris : une étoile, un cœur, une fleur…</p>
+        <div class="pad" id="pad" tabindex="0" role="img" aria-label="Zone de dessin du dessin secret">
+          <canvas id="padCanvas"></canvas>
+          <span class="ghost hand" id="ghost">ton dessin ici</span>
+        </div>
+        <div class="row">
+          <button class="btn" id="clearBtn" type="button">Effacer</button>
+          <button class="btn pink" id="sendBtn" type="button">Valider la commande</button>
+        </div>
+      </div>
+
+      <!-- Panel 2 -->
+      <div class="panel">
+        <h3><span class="step">2</span>L'IA prépare la carte</h3>
+        <div class="agent"><span class="dot" style="background:#3b2fd1">V</span><div><b>Agent Vérificateur</b><span id="verifTxt">Consulte le catalogue (RAG) : sac 80 DT + livraison 7 DT.</span></div></div>
+        <div class="card">
+          <div class="mini"><canvas id="cardCanvas"></canvas></div>
+          <div>
+            <div class="hint">Carte de livraison</div>
+            <div class="price">87 DT</div>
+            <div class="hint">Envoyée au <strong>livreur officiel</strong> uniquement</div>
+          </div>
+        </div>
+        <div class="status ok" id="sendStatus" aria-live="polite">✓ Carte chiffrée envoyée au livreur officiel</div>
+      </div>
+
+      <!-- Panel 3 -->
+      <div class="panel">
+        <h3><span class="step">3</span>À la porte : qui sonne ?</h3>
+        <div class="seg" role="group" aria-label="Choisir le livreur">
+          <button class="btn" type="button" id="realBtn" aria-pressed="true">Vrai livreur</button>
+          <button class="btn" type="button" id="fakeBtn" aria-pressed="false">Faux livreur</button>
+        </div>
+        <div class="card" id="doorCard">
+          <div class="mini"><canvas id="doorCanvas"></canvas></div>
+          <div>
+            <div class="hint" id="doorWho">Le livreur montre son écran</div>
+            <div class="price" id="doorPrice">87 DT</div>
+          </div>
+        </div>
+        <div id="doorResult" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="note">Démonstration avec des données fictives (sac à 80 DT, livraison 7 DT).</p>
+  </div>
+</section>
+
+<!-- ============ PROBLÈME ============ -->
+<style>
+.head{margin-bottom:30px}
+.head .hand{font-size:28px;color:var(--pink);display:block;margin-bottom:4px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tile{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:20px;box-shadow:5px 5px 0 var(--ink)}
+.tile svg{width:58px;height:58px;margin-bottom:10px}
+.tile p{color:var(--mute);margin:6px 0 0}
+.quote{margin-top:26px;font-size:clamp(22px,3vw,30px);font-family:Sora,sans-serif;font-weight:700;line-height:1.25;max-width:30ch}
+.quote mark{background:linear-gradient(transparent 55%,var(--yellow) 55%);color:inherit}
+@media(max-width:820px){.tri{grid-template-columns:1fr}}
+</style>
+<section class="band" id="probleme">
+  <div class="wrap">
+    <div class="head"><span class="hand">Étape 1 — du problème à l'idée</span><h2>Payer à la livraison, c'est payer à l'aveugle.</h2></div>
+    <p class="lead">Beaucoup de clients achètent sur Instagram et Facebook et paient à la livraison. Au moment de payer, ils ne peuvent pas vérifier si le livreur est le vrai, ni si le prix demandé est le bon. Des faux livreurs en profitent : colis jamais commandés et prix gonflés.</p>
+    <div class="tri" style="margin-top:28px">
+      <div class="tile"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="20" r="11" fill="#ffd23f" stroke="currentColor" stroke-width="3"/><path d="M10 54c2-13 10-19 20-19s18 6 20 19" fill="#ff4f87" stroke="currentColor" stroke-width="3"/></svg><h3>Le client</h3><p>Il perd de l'argent et n'ose plus acheter en ligne.</p></div>
+      <div class="tile"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 22h44l-4-12H12z" fill="#ffd23f" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="11" y="22" width="38" height="30" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="24" y="34" width="12" height="18" fill="#ff4f87" stroke="currentColor" stroke-width="3"/></svg><h3>La boutique</h3><p>Des escrocs utilisent son nom : son e-réputation est touchée.</p></div>
+      <div class="tile"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="18" width="30" height="24" fill="#ffd23f" stroke="currentColor" stroke-width="3"/><path d="M36 26h10l7 8v8H36z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="45" r="5" fill="#ff4f87" stroke="currentColor" stroke-width="3"/><circle cx="45" cy="45" r="5" fill="#ff4f87" stroke="currentColor" stroke-width="3"/></svg><h3>La société de livraison</h3><p>Ses vrais livreurs sont confondus avec les faux.</p></div>
+    </div>
+    <p class="quote">La solution : un <mark>dessin secret</mark> que seul le vrai livreur peut montrer, avec le <mark>vrai prix</mark>.</p>
+  </div>
+</section>
+
+<!-- ============ FONCTIONNEMENT ============ -->
+<style>
+.alt{background:var(--soft);border-block:2px solid var(--ink)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps li{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:16px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yellow);color:var(--yinkt);border:2px solid var(--ink);font:800 15px Sora,sans-serif;margin-bottom:10px}
+.steps b{display:block;font-family:Sora,sans-serif;margin-bottom:4px}
+.steps span{color:var(--mute);font-size:15px}
+.name{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline}
+.name .hand{font-size:30px;color:var(--indigo)}
+@media(max-width:980px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="fonctionnement">
+  <div class="wrap">
+    <div class="head"><span class="hand">Comment ça marche</span><h2>Cinq gestes, aucune arnaque.</h2></div>
+    <ol class="steps">
+      <li><b>Je commande</b><span>Le client passe commande dans une boutique partenaire.</span></li>
+      <li><b>Je dessine</b><span>Il dessine avec son doigt un petit dessin secret.</span></li>
+      <li><b>L'IA prépare</b><span>L'Agent Vérificateur crée la carte : dessin + vrai prix.</span></li>
+      <li><b>Le livreur montre</b><span>Seul le livreur officiel reçoit la carte et la montre.</span></li>
+      <li><b>Je vérifie</b><span>Même dessin, même prix → je paie. Sinon → alerte.</span></li>
+    </ol>
+    <div class="name"><strong style="font-family:Sora">Pourquoi « Doodle Pass » ?</strong><span><span class="hand">doodle</span> = petit dessin · <span class="hand">pass</span> = mot de passe → un mot de passe en dessin.</span></div>
+  </div>
+</section>
+
+<!-- ============ FONCTIONNALITÉS + ORIGINALITÉ ============ -->
+<style>
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:40px}
+.feat .tile h3{margin-top:2px}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;border:2px solid var(--ink);margin-bottom:12px;font:800 22px Sora,sans-serif;color:#17161f}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);border:2px solid var(--ink);border-radius:16px;overflow:hidden;font-size:15.5px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:var(--yellow);color:var(--yinkt);font-family:Sora,sans-serif;font-size:14.5px}
+td.y{color:var(--teal);font-weight:700}td.n{color:var(--red)}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.feat{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:9em}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-8.7em;font-weight:700;color:var(--mute)}}
+</style>
+<section class="band" id="fonctionnalites">
+  <div class="wrap">
+    <div class="head"><span class="hand">Étape 2 — fonctionnalités et originalité</span><h2>Trois services, une seule promesse.</h2></div>
+    <div class="feat">
+      <div class="tile"><div class="ico" style="background:#ffe3ee">✎</div><h3>Authentifier le livreur</h3><p>Grâce au dessin secret du client. Il est à usage unique et s'efface après la livraison.</p></div>
+      <div class="tile"><div class="ico" style="background:#fff3c4">DT</div><h3>Vérifier le vrai prix</h3><p>Le prix exact de la commande s'affiche avec le dessin : impossible de demander plus.</p></div>
+      <div class="tile"><div class="ico" style="background:#dff7ee">!</div><h3>Détecter les arnaques</h3><p>Dessin faux ou prix différent : l'IA analyse le cas et alerte la boutique.</p></div>
+    </div>
+    <h3 style="font-size:24px;margin-bottom:6px">Ce qui la rend originale</h3>
+    <p class="lead" style="margin-bottom:16px">L'originalité est dans la valeur ajoutée, pas seulement dans l'IA : ici, c'est <strong>le livreur qui prouve son identité au client</strong> — une authentification inversée.</p>
+    <table class="stack">
+      <thead><tr><th>Critère</th><th>Codes de livraison existants (ex. Uber Eats)</th><th>Doodle Pass</th></tr></thead>
+      <tbody>
+        <tr><td>Qui prouve son identité ?</td><td>Le client</td><td class="y">Le livreur (sens inversé)</td></tr>
+        <tr><td>Forme du secret</td><td>Des chiffres</td><td class="y">Un dessin du client</td></tr>
+        <tr><td>Vérification du prix</td><td class="n">Non</td><td class="y">Oui</td></tr>
+        <tr><td>Alerte à la boutique</td><td class="n">Non</td><td class="y">Oui, avec rapport IA</td></tr>
+        <tr><td>Pour qui ?</td><td>Grandes plateformes</td><td class="y">Petites boutiques des réseaux sociaux</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ APPROCHE IA ============ -->
+<style>
+.ia{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.choice{font:800 clamp(26px,3.4vw,38px) Sora,sans-serif;line-height:1.1;margin:10px 0 14px}
+.choice span{background:var(--yellow);color:var(--yinkt);padding:0 .2em;border-radius:6px}
+.agents{display:grid;gap:14px}
+.ag{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:16px}
+.ag .dot{width:44px;height:44px;border-radius:13px;font-size:18px}
+.ag p{margin:4px 0 0;color:var(--mute)}
+.rag{border:2px dashed var(--ink);border-radius:16px;padding:16px;margin-top:16px;background:var(--paper)}
+.rag ul{margin:6px 0 0;padding-left:20px;color:var(--mute)}
+@media(max-width:860px){.ia{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="ia">
+  <div class="wrap">
+    <div class="head"><span class="hand">Étape 3 — choisir et justifier l'approche IA</span><h2>Trois agents et une mémoire fiable.</h2></div>
+    <div class="ia">
+      <div>
+        <p class="choice">Choix : <span>multi-agents + RAG</span></p>
+        <p><strong>Pourquoi le RAG ?</strong> L'IA ne doit jamais inventer le prix ni l'identité du livreur. Elle cherche d'abord ces informations dans les sources fiables de la boutique.</p>
+        <p><strong>Pourquoi plusieurs agents ?</strong> Il y a trois missions différentes : vérifier, détecter, communiquer. Séparer les rôles rend le contrôle plus fiable : celui qui détecte la fraude n'est pas celui qui prépare la livraison.</p>
+        <p style="color:var(--mute)">Un agent unique reste possible pour une très petite boutique, si la coordination n'apporte pas de gain suffisant.</p>
+        <div class="rag"><h3>Base de connaissances (RAG)</h3><ul><li>Catalogue, prix et frais de livraison</li><li>Liste des livreurs officiels</li><li>Conditions de livraison</li><li>Arnaques déjà signalées</li></ul></div>
+      </div>
+      <div class="agents">
+        <div class="ag"><span class="dot" style="background:#3b2fd1">V</span><div><h3>Agent Vérificateur</h3><p>Vérifie la commande et le vrai prix, contrôle que le dessin n'est pas trop simple, puis prépare la carte de livraison pour le seul livreur officiel.</p></div></div>
+        <div class="ag"><span class="dot" style="background:#e5484d">D</span><div><h3>Agent Détective</h3><p>Analyse les situations suspectes : dessin absent ou faux, prix différent, livreur non assigné, signalement du client. Il calcule un niveau de risque.</p></div></div>
+        <div class="ag"><span class="dot" style="background:#14b88a">M</span><div><h3>Agent Messager</h3><p>Rédige un conseil clair pour le client, en français ou en derja, et un rapport d'alerte pour la boutique.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DONNÉES ============ -->
+<style>
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:820px){.tools{grid-template-columns:1fr}}
+</style>
+<section class="band" id="donnees">
+  <div class="wrap">
+    <div class="head"><span class="hand">Étape 4 — données, connaissances et outils</span><h2>Juste les données utiles.</h2></div>
+    <table class="stack">
+      <thead><tr><th>Données</th><th>Source</th><th>Utilité</th></tr></thead>
+      <tbody>
+        <tr><td>Commande (produit, adresse)</td><td>Système de commandes de la boutique</td><td>Relier le dessin à une seule commande</td></tr>
+        <tr><td>Dessin secret</td><td>Client, dans l'application</td><td>Authentifier le livreur</td></tr>
+        <tr><td>Prix et frais de livraison</td><td>Catalogue actualisé (RAG)</td><td>Vérifier le vrai prix</td></tr>
+        <tr><td>Livreurs officiels</td><td>Boutique ou société de livraison (RAG)</td><td>Envoyer la carte au bon livreur</td></tr>
+        <tr><td>Arnaques signalées</td><td>Historique des signalements (RAG)</td><td>Détecter les fraudes répétées</td></tr>
+      </tbody>
+    </table>
+    <div class="tools">
+      <div class="tile"><h3>Modèle IA</h3><p>Un modèle de langage, par exemple GPT ou Gemini, pour analyser les cas suspects et rédiger les messages.</p></div>
+      <div class="tile"><h3>Outils</h3><p>Consultation des commandes et du catalogue, recherche documentaire (RAG), notifications et SMS.</p></div>
+      <div class="tile"><h3>Principe</h3><p>Pas de technologie inutile : le client compare le dessin à l'œil. L'IA intervient pour vérifier et analyser.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCHÉMA ============ -->
+<style>
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;align-items:stretch}
+.node{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;text-align:center}
+.node b{display:block;font-family:Sora,sans-serif}
+.node span{font-size:14.5px;color:var(--mute)}
+.node.in{background:#e8edff;color:var(--yinkt)}.node.in span{color:#47506e}
+.node.ag1{border-color:#3b2fd1}.node.ag2{border-color:#e5484d}.node.ag3{border-color:#14b88a}
+.node.ag1,.node.ag2,.node.ag3{border-width:3px}
+.node.hu{background:#fff3c4;color:var(--yinkt)}.node.hu span{color:#5e5532}
+.node.r1{background:#dff7ee;color:var(--yinkt)}.node.r1 span{color:#2f5e4f}
+.node.r2{background:#ffe3e6;color:var(--yinkt)}.node.r2 span{color:#6e3236}
+.node.side{border-style:dashed;text-align:left}
+.arr{text-align:center;font:800 22px Sora,sans-serif;line-height:1;padding:6px 0;color:var(--ink)}
+.arr small{display:block;font:italic 600 13px "DM Sans",sans-serif;color:var(--mute)}
+.side-gap{height:96px}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.side-gap{display:none}}
+</style>
+<section class="band alt" id="schema">
+  <div class="wrap">
+    <div class="head"><span class="hand">Étape 5 — schéma de fonctionnement</span><h2>Des données d'entrée au résultat.</h2></div>
+    <div class="flow">
+      <div class="col">
+        <div class="side-gap"></div>
+        <div class="node side"><b>Base de connaissances (RAG)</b><span>Catalogue et prix · livreurs officiels · conditions · arnaques signalées. Consultée par le Vérificateur et le Détective.</span></div>
+        <div class="arr" aria-hidden="true">⇢</div>
+        <div class="node side"><b>Modèle de langage</b><span>GPT ou Gemini : analyse les cas et rédige les messages du Détective et du Messager.</span></div>
+      </div>
+      <div class="col">
+        <div class="node in"><b>Données d'entrée</b><span>Commande · dessin secret · livreur assigné</span></div>
+        <div class="arr" aria-hidden="true">↓</div>
+        <div class="node ag1"><b>① Agent Vérificateur</b><span>Vérifie le prix avec le RAG et prépare la carte (dessin + prix)</span></div>
+        <div class="arr" aria-hidden="true">↓</div>
+        <div class="node"><b>Livraison</b><span>Le livreur montre la carte, le client compare</span></div>
+        <div class="arr">↓<small>dessin faux ou signalement</small></div>
+        <div class="node ag2"><b>② Agent Détective</b><span>Analyse le cas et calcule le niveau de risque</span></div>
+        <div class="arr" aria-hidden="true">↓</div>
+        <div class="node ag3"><b>③ Agent Messager</b><span>Conseille le client et alerte la boutique</span></div>
+        <div class="arr" aria-hidden="true">↓</div>
+        <div class="node hu"><b>Validation humaine</b><span>Le client décide de payer ; la boutique confirme l'alerte</span></div>
+        <div class="arr" aria-hidden="true">↓</div>
+        <div class="node r2"><b>Résultat 2</b><span>Arnaque bloquée · rapport envoyé à la boutique</span></div>
+      </div>
+      <div class="col">
+        <div class="side-gap" style="height:178px"></div>
+        <div class="arr">←<small>dessin et prix identiques</small></div>
+        <div class="node r1"><b>Résultat 1</b><span>Livraison sécurisée · paiement · dessin effacé</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCÉNARIO ============ -->
+<style>
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.case{border:2px solid var(--ink);border-radius:18px;padding:22px;box-shadow:5px 5px 0 var(--ink)}
+.case.good{background:light-dark(#eafaf3,#14261f)}.case.bad{background:light-dark(#fff0f2,#2a161a)}
+.case ol{margin:10px 0 0;padding-left:20px}.case li{margin-bottom:6px}
+.msg{margin-top:12px;background:var(--paper);border:2px solid var(--ink);border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:15px}
+@media(max-width:820px){.cases{grid-template-columns:1fr}}
+</style>
+<section class="band" id="scenario">
+  <div class="wrap">
+    <div class="head"><span class="hand">Étape 6 — scénario concret d'utilisation</span><h2>Sarra commande un sac sur Instagram.</h2></div>
+    <p class="lead" style="margin-bottom:22px">Sac à 80 DT + livraison 7 DT = 87 DT. Sarra dessine une étoile. <em>(Données fictives.)</em></p>
+    <div class="cases">
+      <div class="case good"><h3>✓ Le vrai livreur arrive</h3><ol><li>L'Agent Vérificateur envoie la carte « étoile + 87 DT » au livreur officiel.</li><li>Le livreur montre l'étoile et 87 DT.</li><li>C'est identique : Sarra paie et le dessin s'efface.</li></ol></div>
+      <div class="case bad"><h3>✗ Un faux livreur se présente</h3><ol><li>Il demande 120 DT et ne peut pas montrer l'étoile. Sarra appuie sur « Signaler ».</li><li>L'Agent Détective constate : aucun livreur officiel assigné, prix différent → risque élevé.</li><li>L'Agent Messager prévient Sarra et la boutique.</li></ol>
+        <div class="msg">« Attention : ce livreur ne présente pas votre dessin et demande 120 DT au lieu de 87 DT. Ne payez pas. »</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉTHIQUE ============ -->
+<style>
+.eth{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.eth .tile h3{display:flex;gap:10px;align-items:center}
+.eth .m{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line);color:var(--ink)}
+@media(max-width:820px){.eth{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="ethique">
+  <div class="wrap">
+    <div class="head"><span class="hand">Étape 7 — contraintes et responsabilité</span><h2>Une IA utile, jamais seule.</h2></div>
+    <div class="eth">
+      <div class="tile"><h3>⚙ Contrainte économique</h3><p>Les appels répétés aux modèles IA peuvent augmenter les coûts.</p><p class="m"><strong>Mesure :</strong> la vérification normale (dessin + prix) se fait sans IA ; les agents n'interviennent qu'en cas de problème.</p></div>
+      <div class="tile"><h3>⚖ Enjeu éthique</h3><p>L'IA pourrait accuser à tort un vrai livreur, et l'application manipule des données personnelles.</p><p class="m"><strong>Mesure :</strong> validation humaine obligatoire avant toute sanction ; données minimales, chiffrées, et dessin effacé après la livraison.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<style>
+.foot{background:var(--yellow);color:var(--yinkt);border-top:2px solid var(--yinkt);padding:40px 0}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+.foot .hand{font-size:32px}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div><div class="hand">Un petit dessin, zéro arnaque.</div><div>Doodle Pass — projet d'Islem Taboubi · Idéation et IA en Marketing Digital · ESSECT</div></div>
+    <a class="btn dark" href="#top">Revenir à la démo ↑</a>
+  </div>
+</footer>
+
+<script>
+{
+  for(const t of document.querySelectorAll('table.stack')){const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);for(const r of t.querySelectorAll('tbody tr'))[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||'');}
+  const pad=document.getElementById('pad'),pc=document.getElementById('padCanvas'),cc=document.getElementById('cardCanvas'),dc=document.getElementById('doorCanvas');
+  const ghost=document.getElementById('ghost'),sendStatus=document.getElementById('sendStatus'),verifTxt=document.getElementById('verifTxt');
+  const doorPrice=document.getElementById('doorPrice'),doorWho=document.getElementById('doorWho'),doorResult=document.getElementById('doorResult');
+  const realBtn=document.getElementById('realBtn'),fakeBtn=document.getElementById('fakeBtn');
+  const star=[];for(let i=0;i<=10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.17:.38;star.push([.5+r*Math.cos(a),.52+r*Math.sin(a)])}
+  let strokes=[star],sent=star?[star]:[],cur=null,mode='real',paid=false;
+  const fakeScribble=[[[.25,.6],[.35,.45],[.45,.62],[.55,.4],[.68,.58],[.75,.48]]];
+
+  function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));}
+  function paint(c,list,color,w){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap='round';x.lineJoin='round';x.strokeStyle=color;x.lineWidth=w*(c.width/300)*1.0+1.5;
+    for(const s of list){if(!s.length)continue;x.beginPath();x.moveTo(s[0][0]*c.width,s[0][1]*c.height);if(s.length===1)x.lineTo(s[0][0]*c.width+.1,s[0][1]*c.height);for(const p of s)x.lineTo(p[0]*c.width,p[1]*c.height);x.stroke();}}
+  function drawAll(){paint(pc,strokes,'#ff4f87',7);paint(cc,sent,'#3b2fd1',9);
+    if(mode==='real'){paint(dc,sent,'#3b2fd1',9);dc.parentElement.classList.toggle('gone',paid);}else{paint(dc,fakeScribble,'#9a97b0',7);dc.parentElement.classList.remove('gone');}
+    ghost.style.display=strokes.length?'none':'block';}
+  const ro=new ResizeObserver(()=>{[pc,cc,dc].forEach(fit);drawAll();});[pad,cc.parentElement,dc.parentElement].forEach(e=>ro.observe(e));
+  dc.parentElement.classList.add('fade');
+
+  function pos(e){const r=pc.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))];}
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur);dirty();drawAll();});
+  pad.addEventListener('pointermove',e=>{if(!cur)return;cur.push(pos(e));drawAll();});
+  const end=()=>{cur=null;};pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+
+  function dirty(){sendStatus.className='status wait';sendStatus.textContent='Dessin modifié : valide la commande pour envoyer la nouvelle carte.';}
+  document.getElementById('clearBtn').addEventListener('click',()=>{strokes=[];dirty();drawAll();});
+  document.getElementById('sendBtn').addEventListener('click',()=>{
+    const pts=strokes.reduce((n,s)=>n+s.length,0);
+    if(pts<12){sendStatus.className='status ko';sendStatus.textContent='Agent Vérificateur : dessin trop simple. Ajoute quelques traits.';return;}
+    sent=strokes.map(s=>s.slice());paid=false;
+    verifTxt.textContent='Catalogue vérifié (RAG) : sac 80 DT + livraison 7 DT = 87 DT. Dessin accepté.';
+    sendStatus.className='status ok';sendStatus.textContent='✓ Nouvelle carte chiffrée envoyée au livreur officiel';
+    setMode('real');});
+
+  function result(){
+    if(mode==='real'){doorWho.textContent='Livreur officiel — il montre sa carte';doorPrice.textContent='87 DT';
+      doorResult.innerHTML=paid?'<div class="verdict good"><div class="big">Payé ✓</div>Le dessin s\'est effacé : il ne pourra plus servir.</div>'
+        :'<div class="verdict good"><div class="big">Même dessin, même prix ✓</div>Tu peux payer en confiance.<div style="margin-top:10px"><button class="btn teal" type="button" id="payBtn">Payer 87 DT</button></div></div>';
+      const pb=document.getElementById('payBtn');if(pb)pb.addEventListener('click',()=>{paid=true;result();drawAll();});
+    }else{doorWho.textContent='Inconnu — pas de carte officielle';doorPrice.textContent='120 DT';
+      doorResult.innerHTML='<div class="verdict bad"><div class="big">Dessin faux, prix gonflé ✗</div>Ne paie pas.</div>'+
+        '<div class="agent" style="margin-top:10px;background:#ffeef0"><span class="dot" style="background:#e5484d">D</span><div><b>Agent Détective</b>Aucun livreur officiel assigné · 120 DT au lieu de 87 DT · risque élevé.</div></div>'+
+        '<div class="agent" style="margin-top:8px;background:#e8f8f1"><span class="dot" style="background:#14b88a">M</span><div><b>Agent Messager</b>Alerte envoyée à la boutique, en attente de sa validation.</div></div>';}
+  }
+  function setMode(m){mode=m;realBtn.setAttribute('aria-pressed',m==='real');fakeBtn.setAttribute('aria-pressed',m==='fake');result();drawAll();}
+  realBtn.addEventListener('click',()=>{paid=false;setMode('real');});fakeBtn.addEventListener('click',()=>setMode('fake'));
+  setMode('real');
+}
+</script>
+</body>
+</html>
